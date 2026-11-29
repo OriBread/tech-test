@@ -2,7 +2,13 @@
 #include "../Loaders/BondTradeLoader.h"
 #include "../Loaders/FxTradeLoader.h"
 #include "PricingConfigLoader.h"
+
+#include "../Pricers/GovBondPricingEngine.h"
+#include "../Pricers/CorpBondPricingEngine.h"
+#include "../Pricers/FxPricingEngine.h"
+
 #include <stdexcept>
+#include <memory>
 
 std::vector<ITradeLoader*> StreamingTradeLoader::getTradeLoaders() {
     std::vector<ITradeLoader*> loaders;

@@ -77,7 +77,8 @@ void FxTradeLoader::loadTradesFromFile(std::string& filename, TradeList& tradeLi
             line.pop_back();
         }
 
-        if (lineCount < 2 || line.find("END") == 0) {
+        // Skip on known tokens
+        if (line.find("FxTrades") == 0 || line.find("Type") == 0 || line.find("END") == 0) {
             lineCount++;
             continue;
         } 
@@ -109,12 +110,13 @@ void FxTradeLoader::streamTrades(std::function<void(std::unique_ptr<ITrade>)> on
     }
 
     std::string line;
-    bool isHeader = true;
-
     while (std::getline(stream, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
-        if (isHeader) { isHeader = false; continue; }
+
+        if (line.find("FxTrades") == 0 || line.find("Type") == 0 || line.find("END") == 0) {
+            continue;
+        }
 
         std::unique_ptr<ITrade> trade (createTradeFromLine(line));
         if (trade) {

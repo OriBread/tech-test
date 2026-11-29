@@ -67,7 +67,7 @@ void BondTradeLoader::loadTradesFromFile(std::string& filename, TradeList& trade
             line.pop_back();
         }
 
-        if (lineCount == 0) {
+        if (lineCount == 0) { 
         } else {
             tradeList.add(createTradeFromLine(line));
         }
