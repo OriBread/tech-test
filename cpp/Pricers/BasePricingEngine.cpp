@@ -71,7 +71,9 @@ double BasePricingEngine::calculateResult() {
     return random_.nextDouble() * 100.0;
 }
 
-BasePricingEngine::Random::Random() : gen_(rd_()), dist_(0, std::numeric_limits<unsigned int>::max()) {
+thread_local std::mt19937 BasePricingEngine::Random::gen_{std::random_device{}()};
+
+BasePricingEngine::Random::Random() : dist_(0, std::numeric_limits<unsigned int>::max()) {
 }
 
 double BasePricingEngine::Random::nextDouble() {
@@ -97,4 +99,3 @@ std::map<std::string, std::string>& BasePricingEngine::getTradesToWarn() {
     }
     return tradesToWarn;
 }
-

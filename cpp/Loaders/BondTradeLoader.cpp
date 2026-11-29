@@ -50,7 +50,7 @@ BondTrade* BondTradeLoader::createTradeFromLine(const std::string& line) {
     return trade.release();
 }
 
-void BondTradeLoader::loadTradesFromFile(std::string& filename, TradeList& tradeList) {
+void BondTradeLoader::loadTradesFromFile(const std::string& filename, TradeList& tradeList) {
     if (filename.empty()) {
         throw std::invalid_argument("Filename cannot be null");
     }

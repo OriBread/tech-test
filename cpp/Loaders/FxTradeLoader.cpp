@@ -34,7 +34,7 @@ FxTrade* FxTradeLoader::createTradeFromLine(const std::string& line) {
     } else if (tradeId.find("FWD") == 0) {
         tradeType = FxTrade::FxForwardTradeType;
     } else {
-        throw std::runtime_error("Unknown bond type for TradeID: " + tradeId);
+        throw std::runtime_error("Unknown FX trade type for TradeID: " + tradeId);
     }
 
     std::unique_ptr<FxTrade> trade(new FxTrade(tradeId, tradeType));
@@ -60,7 +60,7 @@ FxTrade* FxTradeLoader::createTradeFromLine(const std::string& line) {
     return trade.release();
 }
 
-void FxTradeLoader::loadTradesFromFile(std::string& filename, TradeList& tradeList) {
+void FxTradeLoader::loadTradesFromFile(const std::string& filename, TradeList& tradeList) {
     if (filename.empty()) {
         throw std::invalid_argument("Filename cannot be null");
     }
@@ -74,11 +74,10 @@ void FxTradeLoader::loadTradesFromFile(std::string& filename, TradeList& tradeLi
     std::string line;
     while (std::getline(stream, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.compare(0, 3, "\xEF\xBB\xBF") == 0) line.erase(0, 3); // strip UTF-8 BOM (only the first line has one)
 
         // Skip on known tokens
-        if (line.find("FxTrades") != std::string::npos || 
-            line.find("Type") != std::string::npos || 
-            line.find("END") != std::string::npos) {
+        if (line.find("FxTrades") == 0 || line.find("Type") == 0 || line.find("END") == 0) {
             continue;
         } 
 
@@ -112,11 +111,10 @@ void FxTradeLoader::streamTrades(std::function<void(std::unique_ptr<ITrade>)> on
     std::string line;
     while (std::getline(stream, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.compare(0, 3, "\xEF\xBB\xBF") == 0) line.erase(0, 3); // strip UTF-8 BOM (only the first line has one)
         if (line.empty()) continue;
 
-        if (line.find("FxTrades") != std::string::npos || 
-            line.find("Type") != std::string::npos || 
-            line.find("END") != std::string::npos) {
+        if (line.find("FxTrades") == 0 || line.find("Type") == 0 || line.find("END") == 0) {
             continue;
         } 
 
@@ -134,4 +132,5 @@ std::string FxTradeLoader::getDataFile() const {
 void FxTradeLoader::setDataFile(const std::string& file) {
     dataFile_ = file;
 }
+
 
