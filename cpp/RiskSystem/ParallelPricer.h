@@ -5,6 +5,11 @@
 #include "../Models/ITrade.h"
 #include "../Models/IScalarResultReceiver.h"
 #include "PricingConfigLoader.h"
+
+#include "../Pricers/GovBondPricingEngine.h"
+#include "../Pricers/CorpBondPricingEngine.h"
+#include "../Pricers/FxPricingEngine.h"
+
 #include <map>
 #include <vector>
 #include <string>
