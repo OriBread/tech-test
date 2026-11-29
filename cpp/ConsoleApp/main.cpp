@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
     ScreenResultPrinter screenPrinter;
     screenPrinter.printResults(results);
 
-    // SerialTradeLoader hands back raw owning pointers: them
+    // SerialTradeLoader hands back raw owning pointers: free them
     for (auto& container : allTrades) {
         for (ITrade* trade : container) {
             delete trade;

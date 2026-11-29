@@ -47,7 +47,8 @@ void BasePricingEngine::priceTrade(ITrade* trade, IScalarResultReceiver* resultR
         return;
     }
     
-    std::cout << "Started pricing trade: " << trade->getTradeId() << std::endl;
+    // Multiple threads wrote to std::cout: rewritten to fix cosmetic output to terminal
+    std::cout << ("Started pricing trade: " + trade->getTradeId() + "\n");
     std::this_thread::sleep_for(std::chrono::milliseconds(delay_));
     double result = calculateResult();
     
@@ -64,7 +65,7 @@ void BasePricingEngine::priceTrade(ITrade* trade, IScalarResultReceiver* resultR
         }
     }
     
-    std::cout << "Completed pricing trade: " << trade->getTradeId() << std::endl;
+    std::cout << ("Completed pricing trade: " + trade->getTradeId() + "\n");
 }
 
 double BasePricingEngine::calculateResult() {
