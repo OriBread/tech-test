@@ -5,6 +5,7 @@
 #include <ctime>
 #include <iomanip>
 #include <chrono>
+#include <memory>
 
 // pass line by const ref over value 
 BondTrade* BondTradeLoader::createTradeFromLine(const std::string& line) {
@@ -66,7 +67,7 @@ void BondTradeLoader::loadTradesFromFile(std::string& filename, TradeList& trade
             line.pop_back();
         }
 
-        if (lineCount == 0) {
+        if (lineCount == 0) { 
         } else {
             tradeList.add(createTradeFromLine(line));
         }
@@ -83,6 +84,32 @@ std::vector<ITrade*> BondTradeLoader::loadTrades() {
         result.push_back(tradeList[i]);
     }
     return result;
+}
+
+void BondTradeLoader::streamTrades(std::function<void(std::unique_ptr<ITrade>)> onTrade) {
+    std::string filename = getDataFile();
+    if (filename.empty()) {
+        throw std::invalid_argument("Filename cannot be empty");
+    } 
+
+    std::ifstream stream(filename);
+    if (!stream.is_open()) {
+        throw std::runtime_error("Cannot open file: " + filename);
+    }
+
+    std::string line;
+    bool isHeader = true;
+
+    while (std::getline(stream, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        if (isHeader) { isHeader = false; continue; }
+
+        std::unique_ptr<ITrade> trade(createTradeFromLine(line));
+        if (trade) {
+            onTrade(std::move(trade));
+        }
+    }
 }
 
 std::string BondTradeLoader::getDataFile() const {

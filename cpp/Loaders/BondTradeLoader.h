@@ -6,7 +6,7 @@
 #include "../Models/BondTradeList.h"
 #include <string>
 #include <vector>
-#include <memory> // not needed?
+#include <memory> 
 
 class BondTradeLoader : public ITradeLoader {
 private:
@@ -18,6 +18,7 @@ private:
     
 public:
     std::vector<ITrade*> loadTrades() override;
+    void streamTrades(std::function<void(std::unique_ptr<ITrade>)> onTrade) override;
     std::string getDataFile() const override;
     void setDataFile(const std::string& file) override;
 };

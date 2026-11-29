@@ -6,6 +6,7 @@
 #include "../Models/FxTradeList.h"
 #include <string>
 #include <vector>
+#include <memory> 
 
 class FxTradeLoader : public ITradeLoader {
 private:
@@ -16,8 +17,8 @@ private:
     void loadTradesFromFile(std::string& filename, TradeList& tradelist);
     
 public:
-    // NOTE: These methods are only here to allow the solution to compile prior to the test being completed.
     std::vector<ITrade*> loadTrades() override;
+    void streamTrades(std::function<void(std::unique_ptr<ITrade>)> onTrade) override;
     std::string getDataFile() const override;
     void setDataFile(const std::string& file) override;
 };

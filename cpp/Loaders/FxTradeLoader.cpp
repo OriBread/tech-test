@@ -5,6 +5,7 @@
 #include <ctime>
 #include <iomanip>
 #include <chrono>
+#include <memory>
 
 FxTrade* FxTradeLoader::createTradeFromLine(const std::string& line) {
     std::vector<std::string> items;
@@ -72,14 +73,15 @@ void FxTradeLoader::loadTradesFromFile(std::string& filename, TradeList& tradeLi
     int lineCount = 0;
     std::string line;
     while (std::getline(stream, line)) {
-        if (!line.empty() && line.back() == '\r') {
-            line.pop_back();
-        }
+        if (!line.empty() && line.back() == '\r') line.pop_back();
 
-        if (lineCount < 2 || line.find("END") == 0) {
-            lineCount++;
+        // Skip on known tokens
+        if (line.find("FxTrades") != std::string::npos || 
+            line.find("Type") != std::string::npos || 
+            line.find("END") != std::string::npos) {
             continue;
         } 
+
         tradeList.add(createTradeFromLine(line));
         lineCount++;
     }
@@ -94,6 +96,35 @@ std::vector<ITrade*> FxTradeLoader::loadTrades() {
         result.push_back(tradeList[i]);
     }
     return result;
+}
+
+void FxTradeLoader::streamTrades(std::function<void(std::unique_ptr<ITrade>)> onTrade) {
+    std::string filename = getDataFile();
+    if (filename.empty()) {
+        throw std::invalid_argument("Filename cannot be empty");
+    }
+
+    std::ifstream stream(filename);
+    if (!stream.is_open()) {
+        throw std::runtime_error("Cannot open file: " + filename);
+    }
+
+    std::string line;
+    while (std::getline(stream, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+
+        if (line.find("FxTrades") != std::string::npos || 
+            line.find("Type") != std::string::npos || 
+            line.find("END") != std::string::npos) {
+            continue;
+        } 
+
+        std::unique_ptr<ITrade> trade (createTradeFromLine(line));
+        if (trade) {
+            onTrade(std::move(trade));
+        }
+    }
 }
 
 std::string FxTradeLoader::getDataFile() const {

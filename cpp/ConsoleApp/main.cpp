@@ -28,12 +28,15 @@ int _getch() {
 #endif
 
 int main(int argc, char* argv[]) {
-    SerialTradeLoader tradeLoader;
-    auto allTrades = tradeLoader.loadTrades();
-    
+    // SerialTradeLoader tradeLoader;
+    // auto allTrades = tradeLoader.loadTrades();
+
+    StreamingTradeLoader streamingLoader;
     ScalarResults results;
-    SerialPricer pricer;
-    pricer.price(allTrades, &results);
+    streamingLoader.loadAndPrice(&results);
+    
+    // SerialPricer pricer;
+    // pricer.price(allTrades, &results);
     
     ScreenResultPrinter screenPrinter;
     screenPrinter.printResults(results);

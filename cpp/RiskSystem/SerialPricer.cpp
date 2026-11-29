@@ -20,11 +20,9 @@ void SerialPricer::loadPricers() {
 
         if (typeName.find("GovBondPricingEngine") != std::string::npos) {
             engine = std::make_unique<GovBondPricingEngine>();
-        }
-        else if (typeName.find("CorpBondPricingEngine") != std::string::npos) {
+        } else if (typeName.find("CorpBondPricingEngine") != std::string::npos) {
             engine = std::make_unique<CorpBondPricingEngine>();
-        }
-        else if (typeName.find("FxPricingEngine") != std::string::npos) {
+        } else if (typeName.find("FxPricingEngine") != std::string::npos) {
             engine = std::make_unique<FxPricingEngine>();
         }
         
@@ -37,7 +35,7 @@ void SerialPricer::loadPricers() {
 
 void SerialPricer::price(const std::vector<std::vector<ITrade*>>& tradeContainers, 
                          IScalarResultReceiver* resultReceiver) {
-    // Make sure pricers are loaded in before pricing
+    // Make sure pricers are loaded in before pricing (also to enforce lazy init)
     if (pricers_.empty()) {
         loadPricers();
     }
@@ -47,11 +45,11 @@ void SerialPricer::price(const std::vector<std::vector<ITrade*>>& tradeContainer
             // Original code does 2 lookups on the pricers_ map, replaced with a direct iterator access (1 lookup)
             auto it = pricers_.find(trade->getTradeType());
             if (it == pricers_.end()) {
-                resultReceiver->addError(trade->getTradeId(), "No Pricing Engines available for this trade type");
+                resultReceiver->addError(trade->getTradeId(), "No Pricing Engine available for this trade type");
                 continue;
             }
 
-            // it->second is the IPricingEngine
+            // it->second is the IPricingEngine (.get() for legacy compatibility)
             it->second.get()->price(trade, resultReceiver);
         }
     }
