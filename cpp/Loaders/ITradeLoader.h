@@ -5,6 +5,8 @@
 #include "../Models/TradeList.h"
 #include <vector>
 #include <string>
+#include <functional>
+#include <memory>
 
 class ITradeLoader {  
 protected:
@@ -16,6 +18,9 @@ public:
     virtual std::vector<ITrade*> loadTrades() = 0;
     virtual std::string getDataFile() const = 0;
     virtual void setDataFile(const std::string& file) = 0;
+
+    // Streaming interface, takes a callback that consumes the trade
+    virtual void streamTrades(std::function<void(std::unique_ptr<ITrade>)> onTrade) = 0;
 };
 
 #endif // ITRADELOADER_H
