@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <iterator>
+#include <mutex> // This is a shared resource that will handle its own thread safety internally
 
 class ScalarResults : public IScalarResultReceiver {
 public:
@@ -55,6 +56,7 @@ private:
     std::map<std::string, double> results_;
     std::map<std::string, std::string> errors_;
     std::vector<std::string> tradeIds_; // Minimal vector to track unique trades for iteration
+    mutable std::mutex mutex_; // PROTECT INTERNAL STATE during concurrent writes
 };
 
 #endif // SCALARRESULTS_H
