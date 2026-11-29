@@ -52,5 +52,25 @@ void StreamingTradeLoader::loadPricers() {
 }
 
 void StreamingTradeLoader::loadAndPrice(IScalarResultReceiver* resultReceiver) {
-    throw std::runtime_error("Not implemented");
+    if (pricers_.empty()) {
+        loadPricers();
+    }
+
+    auto loaders = getTradeLoaders();
+    for (auto loader : loaders) {
+        // stream trades one by one
+        loader->streamTrades([this, resultReceiver](std::unique_ptr<ITrade> trade) {
+            auto it = pricers_.find(trade->getTradeType());
+            
+            if (it != pricers_.end()) {
+                // price trade immediately, .get() to safely extract raw pointer for legacy price() API
+                it->second->price(trade.get(), resultReceiver);
+            } else {
+                resultReceiver->addError(trade->getTradeId(), "No Pricing Engine available for this trade type");
+            }
+            // unique_ptr automatically deletes 'trade' here
+        });
+
+        delete loader;
+    }
 }
