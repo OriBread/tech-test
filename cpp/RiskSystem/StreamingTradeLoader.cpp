@@ -25,6 +25,8 @@ std::vector<std::unique_ptr<ITradeLoader>> StreamingTradeLoader::getTradeLoaders
 }
 
 void StreamingTradeLoader::loadPricers() {
+    // In a larger production system, would be better to decouple loadPricers() (from here & serial pricer) into a dedicated factory for DRY and SRP, duplicated for simplicity here
+
     pricers_.clear();
 
     PricingConfigLoader pricingConfigLoader;
