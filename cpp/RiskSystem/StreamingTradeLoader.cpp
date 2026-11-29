@@ -51,10 +51,6 @@ void StreamingTradeLoader::loadPricers() {
     }
 }
 
-StreamingTradeLoader::~StreamingTradeLoader() {
-    
-}
-
 void StreamingTradeLoader::loadAndPrice(IScalarResultReceiver* resultReceiver) {
     throw std::runtime_error("Not implemented");
 }

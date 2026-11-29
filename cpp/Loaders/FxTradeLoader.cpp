@@ -78,7 +78,7 @@ void FxTradeLoader::loadTradesFromFile(std::string& filename, TradeList& tradeLi
         }
 
         // Skip on known tokens
-        if (line.find("FxTrades") == 0 || line.find("Type") == 0 || line.find("END") == 0) {
+        if (lineCount < 2 || line.find("END") == 0) {
             lineCount++;
             continue;
         } 
