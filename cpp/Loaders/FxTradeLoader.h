@@ -5,6 +5,7 @@
 #include "../Models/FxTrade.h"
 #include "../Models/FxTradeList.h"
 #include <string>
+#include <string_view>
 #include <vector>
 #include <memory> 
 
@@ -14,7 +15,7 @@ private:
     std::string dataFile_;
 
     FxTrade* createTradeFromLine(const std::string& line);
-    void loadTradesFromFile(std::string& filename, TradeList& tradelist);
+    void loadTradesFromFile(const std::string& filename, TradeList& tradelist);
     
 public:
     std::vector<ITrade*> loadTrades() override;
@@ -24,3 +25,4 @@ public:
 };
 
 #endif // FXTRADELOADER_H
+

@@ -34,8 +34,7 @@ private:
         Random();
         double nextDouble();
     private:
-        std::random_device rd_;
-        std::mt19937 gen_;
+        static thread_local std::mt19937 gen_; // per-thread: no shared mutable state
         std::uniform_int_distribution<unsigned int> dist_;
     };
     

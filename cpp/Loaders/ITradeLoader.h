@@ -11,7 +11,7 @@
 class ITradeLoader {  
 protected:
     virtual ITrade* createTradeFromLine(const std::string& line) = 0;
-    virtual void loadTradesFromFile(std::string& filename, TradeList& tradeList) = 0;
+    virtual void loadTradesFromFile(const std::string& filename, TradeList& tradeList) = 0;
 
 public:
     virtual ~ITradeLoader() = default;

@@ -14,7 +14,7 @@ private:
     std::string dataFile_;
     
     BondTrade* createTradeFromLine(const std::string& line);
-    void loadTradesFromFile(std::string& filename, TradeList& tradeList);
+    void loadTradesFromFile(const std::string& filename, TradeList& tradeList);
     
 public:
     std::vector<ITrade*> loadTrades() override;

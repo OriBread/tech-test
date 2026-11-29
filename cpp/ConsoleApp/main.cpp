@@ -48,7 +48,14 @@ int main(int argc, char* argv[]) {
 
     ScreenResultPrinter screenPrinter;
     screenPrinter.printResults(results);
-    
+
+    // SerialTradeLoader hands back raw owning pointers: them
+    for (auto& container : allTrades) {
+        for (ITrade* trade : container) {
+            delete trade;
+        }
+    }
+
     std::cout << "Press any key to exit.." << std::endl;
     _getch();
     
