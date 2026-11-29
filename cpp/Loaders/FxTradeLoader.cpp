@@ -73,15 +73,15 @@ void FxTradeLoader::loadTradesFromFile(std::string& filename, TradeList& tradeLi
     int lineCount = 0;
     std::string line;
     while (std::getline(stream, line)) {
-        if (!line.empty() && line.back() == '\r') {
-            line.pop_back();
-        }
+        if (!line.empty() && line.back() == '\r') line.pop_back();
 
         // Skip on known tokens
-        if (lineCount < 2 || line.find("END") == 0) {
-            lineCount++;
+        if (line.find("FxTrades") != std::string::npos || 
+            line.find("Type") != std::string::npos || 
+            line.find("END") != std::string::npos) {
             continue;
         } 
+
         tradeList.add(createTradeFromLine(line));
         lineCount++;
     }
@@ -114,9 +114,11 @@ void FxTradeLoader::streamTrades(std::function<void(std::unique_ptr<ITrade>)> on
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
 
-        if (line.find("FxTrades") == 0 || line.find("Type") == 0 || line.find("END") == 0) {
+        if (line.find("FxTrades") != std::string::npos || 
+            line.find("Type") != std::string::npos || 
+            line.find("END") != std::string::npos) {
             continue;
-        }
+        } 
 
         std::unique_ptr<ITrade> trade (createTradeFromLine(line));
         if (trade) {
