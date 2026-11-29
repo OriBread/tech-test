@@ -8,16 +8,18 @@
 #include <vector>
 #include <map>
 #include <string>
+#include <memory>
 
 class StreamingTradeLoader {
 private:
-    std::map<std::string, IPricingEngine*> pricers_;
+    std::map<std::string, std::unique_ptr<IPricingEngine>> pricers_;
     
     std::vector<ITradeLoader*> getTradeLoaders();
     void loadPricers();
     
 public:
-    ~StreamingTradeLoader();
+    // Allow for Rule of 0 by using unique_ptr
+    ~StreamingTradeLoader() = default;
     
     void loadAndPrice(IScalarResultReceiver* resultReceiver);
 };

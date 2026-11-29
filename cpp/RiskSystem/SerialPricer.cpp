@@ -20,11 +20,9 @@ void SerialPricer::loadPricers() {
 
         if (typeName.find("GovBondPricingEngine") != std::string::npos) {
             engine = std::make_unique<GovBondPricingEngine>();
-        }
-        else if (typeName.find("CorpBondPricingEngine") != std::string::npos) {
+        } else if (typeName.find("CorpBondPricingEngine") != std::string::npos) {
             engine = std::make_unique<CorpBondPricingEngine>();
-        }
-        else if (typeName.find("FxPricingEngine") != std::string::npos) {
+        } else if (typeName.find("FxPricingEngine") != std::string::npos) {
             engine = std::make_unique<FxPricingEngine>();
         }
         

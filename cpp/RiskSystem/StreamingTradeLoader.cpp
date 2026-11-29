@@ -25,7 +25,30 @@ std::vector<ITradeLoader*> StreamingTradeLoader::getTradeLoaders() {
 }
 
 void StreamingTradeLoader::loadPricers() {
-    throw std::runtime_error("Not implemented");
+    pricers_.clear();
+
+    PricingConfigLoader pricingConfigLoader;
+    pricingConfigLoader.setConfigFile("./PricingConfig/PricingEngines.xml");
+    PricingEngineConfig pricerConfig = pricingConfigLoader.loadConfig();
+
+    for (const auto& configItem : pricerConfig) {
+        const std::string& tradeType = configItem.getTradeType();
+        const std::string& typeName = configItem.getTypeName();
+
+        std::unique_ptr<IPricingEngine> engine = nullptr;
+
+        if (typeName.find("GovBondPricingEngine") != std::string::npos) {
+            engine = std::make_unique<GovBondPricingEngine>();
+        } else if (typeName.find("CorpBondPricingEngine") != std::string::npos) {
+            engine = std::make_unique<CorpBondPricingEngine>();
+        } else if (typeName.find("FxPricingEngine") != std::string::npos) {
+            engine = std::make_unique<FxPricingEngine>();
+        }
+
+        if (engine) {
+            pricers_[tradeType] = std::move(engine);
+        }
+    }
 }
 
 StreamingTradeLoader::~StreamingTradeLoader() {
