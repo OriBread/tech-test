@@ -21,7 +21,7 @@
 class ParallelPricer {
 private:
     std::map<std::string, std::unique_ptr<IPricingEngine>> pricers_;
-    std::mutex resultMutex_;
+    std::mutex resultMutex_; // REDUNDANT
     
     void loadPricers();
     

@@ -45,11 +45,14 @@ void ParallelPricer::price(const std::vector<std::vector<ITrade*>>& tradeContain
                 auto it = pricers_.find(tradeType);
 
                 if (it != pricers_.end()) {
-                    // critical section (shared receiver)
-                    std::lock_guard<std::mutex> lock(resultMutex_);
+                    // INCORRECT ARCHITECTURE: 
+                    // parallel pricer isn't granular enough to minimise critical section
+                    // resultMutex_ does not help at all, locking it here serialises the exeuction due to artificial delay from sleep
+                    // handle thread saefty internally by ScalarResults to allow for true concurrent computation.
+                    // std::lock_guard<std::mutex> lock(resultMutex_);
                     it->second->price(trade, resultReceiver);
                 } else {
-                    std::lock_guard<std::mutex> lock(resultMutex_);
+                    // std::lock_guard<std::mutex> lock(resultMutex_);
                     resultReceiver->addError(trade->getTradeId(), "No Pricing Engine available for this trade type");
                 }
             }));

@@ -33,8 +33,14 @@ int main(int argc, char* argv[]) {
     // SERIAL LOADING
     SerialTradeLoader tradeLoader;
     auto allTrades = tradeLoader.loadTrades();
-    SerialPricer pricer;
-    pricer.price(allTrades, &results);
+
+    // SERIAL PRICING
+    // SerialPricer pricer;
+    // pricer.price(allTrades, &results);
+
+    // PARALLEL PRICING
+    ParallelPricer parallelPricer;
+    parallelPricer.price(allTrades, &results);
     
     // STREAMING LOADING
     // StreamingTradeLoader streamingLoader;
