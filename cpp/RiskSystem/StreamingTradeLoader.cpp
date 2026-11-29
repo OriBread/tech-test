@@ -10,16 +10,16 @@
 #include <stdexcept>
 #include <memory>
 
-std::vector<ITradeLoader*> StreamingTradeLoader::getTradeLoaders() {
-    std::vector<ITradeLoader*> loaders;
+std::vector<std::unique_ptr<ITradeLoader>> StreamingTradeLoader::getTradeLoaders() {
+    std::vector<std::unique_ptr<ITradeLoader>> loaders;
     
-    BondTradeLoader* bondLoader = new BondTradeLoader();
+    std::unique_ptr<BondTradeLoader> bondLoader = std::make_unique<BondTradeLoader>();
     bondLoader->setDataFile("TradeData/BondTrades.dat");
-    loaders.push_back(bondLoader);
+    loaders.push_back(std::move(bondLoader));
     
-    FxTradeLoader* fxLoader = new FxTradeLoader();
+    std::unique_ptr<FxTradeLoader> fxLoader = std::make_unique<FxTradeLoader>();
     fxLoader->setDataFile("TradeData/FxTrades.dat");
-    loaders.push_back(fxLoader);
+    loaders.push_back(std::move(fxLoader));
     
     return loaders;
 }
@@ -52,25 +52,25 @@ void StreamingTradeLoader::loadPricers() {
 }
 
 void StreamingTradeLoader::loadAndPrice(IScalarResultReceiver* resultReceiver) {
+    // IPricingEngine unique_ptr automatically destroys engines here, protects against loadPricers() exception or StreamingTradeLoader destruction
     if (pricers_.empty()) {
         loadPricers();
     }
 
-    auto loaders = getTradeLoaders();
-    for (auto loader : loaders) {
+    std::vector<std::unique_ptr<ITradeLoader>> loaders = getTradeLoaders();
+    for (auto& loader : loaders) { // unique_ptr copy constructor deleted, 
         // stream trades one by one
         loader->streamTrades([this, resultReceiver](std::unique_ptr<ITrade> trade) {
             auto it = pricers_.find(trade->getTradeType());
             
             if (it != pricers_.end()) {
-                // price trade immediately, .get() to safely extract raw pointer for legacy price() API
+                // .get() to safely extract raw pointer for legacy price() API
                 it->second->price(trade.get(), resultReceiver);
             } else {
                 resultReceiver->addError(trade->getTradeId(), "No Pricing Engine available for this trade type");
             }
-            // unique_ptr automatically deletes 'trade' here
+            // ITrade unique_ptr automatically destroys trade here, protects against price() exception
         });
-
-        delete loader;
+        // ITradeLoader unique_ptr automatically destroys loader here, protects against streamTrade() exception 
     }
 }
